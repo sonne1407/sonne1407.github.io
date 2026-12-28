@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>德语作品集 · 本地编辑</title>
+<style>body{margin:0;display:grid;grid-template-columns:340px 1fr;font:14px/1.6 system-ui;color:#242324}aside{height:100dvh;overflow:auto;background:#fff}form{padding:0 20px 30px}header{position:sticky;top:0;background:#fff;padding:15px;border-bottom:1px solid #ccc}button,.load{display:inline-block;background:#eee;border:none;padding:8px;cursor:pointer;font:inherit;border-radius:4px}button:first-child{background:#852f21;color:white}input:not([type=checkbox]),textarea{box-sizing:border-box;width:100%;font:15px/1.45 system-ui;padding:7px;border:1px solid #bbb;border-radius:4px;margin:4px 0 12px}summary{cursor:pointer;color:#852f21;font-weight:bold;padding:12px 0}details{border-top:1px solid #ccc}iframe{width:100%;height:100dvh;border:0}@media(max-width:750px){body{display:flex;flex-direction:column}aside,iframe{height:50dvh}}</style>
+<aside><header><button id="publish">导出网页</button> <button id="save">存草稿</button> <label class="load">读草稿<input type="file" id="read" hidden accept=".json"></label></header>
+<form id="fields"><h2>编辑作品集</h2><p>右侧或下方实时预览。示例标题仅供构思，勾选收录后才会导出。请先改成真实内容。关闭前存草稿，刷新会重置。</p></form></aside><iframe title="德语网页预览" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+<script>
+const $=s=>document.querySelector(s), form=$('#fields')
+function field(id,label,value='',rows=0){
+let l=document.createElement('label');l.textContent=label
+let el=document.createElement(rows?'textarea':'input');el.name=id;if(rows)el.rows=rows;el.value=value;l.append(el);return l}
+form.append(field('person','公开姓名'),field('email','求职邮箱'),field('bio','德语简介（按真实情况修改）','Mein Fach ist die deutschsprachige Literatur. Im Verlag, am Theater und in einer Online-Redaktion habe ich erlebt, wie unterschiedlich Texte ihr Publikum erreichen. Mich interessiert, was sich an einem Text verändert, wenn er vom Buch auf die Bühne oder auf den Bildschirm wechselt.',6),field('cv','公开版简历链接（可选，https://）'))
+const examples=[['Verlag','Vom Manuskript zum Buch'],['Theater','Ein Abend auf der Bühne'],['Interview','Ein Gespräch über das Schreiben'],['Online-Redaktion','Kultur auf WeChat'],['Freie Arbeit','Eine Rezension auf Deutsch'],['Essay','']]
+examples.forEach(([kind,title],i)=>{
+let d=document.createElement('details');d.open=i===0;d.innerHTML='<summary>0'+(i+1)+'　'+kind+'</summary><p><label><input type="checkbox" name="use'+i+'"> 收录这件作品</label></p>'
+d.append(field('kind'+i,'栏目（可改）',kind),field('title'+i,'德语标题（替换示例）',title),field('meta'+i,'机构 · 年份 · 原文语言'),field('intro'+i,'德语导读（主题和读者）','',3),field('role'+i,'我的具体贡献（德语，可选）','',3),field('excerpt'+i,'德语节选或自译（可选）','',6),field('note'+i,'节选说明（如 Eigene Übersetzung aus dem Chinesischen）'),field('url'+i,'公开原文或出版物链接（https://）'),field('link'+i,'链接文字','Zum Original'));form.append(d)})
+const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function data(){return Object.fromEntries(new FormData(form))}
+function build(demo){
+let a=data(),v=k=>esc((a[k]||'').trim()),name=v('person')||'Vorname Nachname'
+let chosen=examples.map((_,i)=>i).filter(i=>a['use'+i]);let sample=demo&&!chosen.length
+if(sample)chosen=[0,1,2,3,4]
+let link=(url,label)=>/^https:\/\//i.test(url)?'<a href="'+url+'">'+label+' ↗</a>':''
+let articles=chosen.map((i,n)=>{
+let f=k=>v(k+i)
+return `<article id="werk-${i+1}"><div class="small"><b>0${n+1}</b>　${f('kind')}</div><div><h3>${f('title')}</h3><div class="meta">${f('meta')}</div><p>${f('intro')||(sample?'Vorschau · Beispiel für einen Projekttitel':'')}</p>${f('role')?'<p><strong>Mein Beitrag</strong>　'+f('role')+'</p>':''}${f('excerpt')?'<blockquote>'+f('excerpt')+'<small>'+f('note')+'</small></blockquote>':''}${link(f('url'),f('link')||'Zum Original')}</div></article>`
+}).join('')
+return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} · Portfolio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 6vw;max-width:1330px;background:#f7f3e9;color:#26231f;font:19px/1.55 Georgia,serif;overflow-wrap:anywhere}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav,footer{padding:22px 0;border-bottom:1px solid}nav,footer,.small,.meta,small,strong,a{font:14px/1.5 Arial,sans-serif}
+a{color:#892e22;text-underline-offset:5px}a:hover{color:black}nav a{text-decoration:none;color:inherit}nav span{display:flex;gap:18px}
+.small,strong{font-size:12px;letter-spacing:.13em;text-transform:uppercase}b,em,.small{color:#902f22}
+header{padding:6vw 0 4vw}h1,h2,h3{font-weight:400;line-height:1.04;margin:0;letter-spacing:-.04em}
+h1{font-size:clamp(43px,8.5vw,110px);margin:18px 0 26px}h2{font-size:clamp(32px,4vw,56px)}h3{font-size:clamp(27px,3.3vw,46px)}
+.intro,article{display:grid;grid-template-columns:27% 1fr;gap:3%}.intro{align-items:center}.intro p{font-size:clamp(19px,2vw,26px);max-width:52ch}
+svg{width:100%;max-width:210px;color:#922e20}section{border-top:3px double;padding:26px 0}
+article{border-top:1px solid #afa593;padding:34px 0;scroll-margin-top:12px}article:target{border-top:3px solid #902f22}article p,blockquote{max-width:61ch}p,blockquote{white-space:pre-line}
+.meta,small{display:block;color:#675e54;margin-top:12px}blockquote{margin:24px 0;border-left:2px solid #902f22;padding-left:22px;font-size:1.15em}
+footer{border-top:1px solid;padding:30px 0 50px}footer a{font:22px Georgia}
+@media(max-width:620px){article,.intro{display:block}svg{display:none}header{padding:42px 0 18px}article .small{margin-bottom:14px}nav{font-size:13px}body{font-size:18px}}
+</style>
+<nav id="anfang"><b class="small">§　Portfolio</b><span><a href="#arbeiten">Arbeiten</a><a href="#kontakt">Kontakt</a></span></nav>
+<header><div class="small">Literatur　/　Theater　/　Redaktion</div><h1>${name}</h1>
+<div class="intro"><svg aria-hidden="true" viewBox="0 0 200 160" fill="none" stroke="currentColor">${Array.from({length:18},(_,j)=>'<path d="M100 140 Q65 '+(80+j*3)+' 8 '+(108+j)+' L8 '+(12+j*4)+' Q65 '+(2+j*4)+' 100 48 Q135 '+(2+j*4)+' 192 '+(12+j*4)+' L192 '+(108+j)+' Q135 '+(80+j*3)+' 100 140Z"/>').join('')}</svg><p>${v('bio')}</p></div></header>
+<section class="row" id="arbeiten"><h2>Ausgewählte <em>Arbeiten</em></h2><span class="small">${sample?'Entwurf · ':''}0${chosen.length} ${chosen.length===1?"Beitrag":"Beiträge"}</span></section>
+${articles}<footer id="kontakt"><span class="small">Kontakt</span>${v('email')?'<a href="mailto:'+v('email')+'">'+v('email')+'</a>':'E-Mail'}${link(v('cv'),'Lebenslauf')}<a href="#anfang" aria-label="Nach oben">↑</a></footer></html>`
+}
+function refresh(){$('iframe').srcdoc=build(true)}
+form.oninput=refresh;form.onsubmit=e=>e.preventDefault();refresh()
+function download(name,body,type){let x=document.createElement('a');x.href=URL.createObjectURL(new Blob([body],{type}));x.download=name;x.click();setTimeout(()=>URL.revokeObjectURL(x.href),5000)}
+$('#save').onclick=()=>download('portfolio-draft.json',JSON.stringify(data(),null,2),'application/json')
+$('#read').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(typeof obj.bio!=='string')throw Error();for(let x of form.elements)if(x.type==='checkbox')x.checked=obj[x.name]==='on';else x.value=obj[x.name]||'';refresh()}catch{alert('请选择本工具保存的 JSON 草稿')}e.target.value=''}
+$('#publish').onclick=()=>{let a=data(),ids=examples.map((_,i)=>i).filter(i=>a['use'+i])
+if(!a.person.trim()||!/^\S+@\S+\.\S+$/.test(a.email.trim())||!ids.length)return alert('请填写姓名、邮箱，并勾选至少一件作品。')
+for(let i of ids)if(!a['title'+i].trim()||!a['intro'+i].trim()||a['title'+i]===examples[i][1])return alert('请为第 '+(i+1)+' 件作品替换示例标题并填写导读。')
+for(let key of ['cv',...ids.map(i=>'url'+i)])if(a[key].trim()&&!/^https:\/\/[^\s/]+/i.test(a[key].trim()))return alert('请使用 https:// 开头的完整链接，或留空。')
+download('index.html',build(false),'text/html;charset=utf-8')}
+</script></html>
